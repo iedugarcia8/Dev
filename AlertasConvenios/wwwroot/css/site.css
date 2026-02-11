@@ -1,0 +1,11 @@
+.estado-verde {
+    background-color: #d1e7dd !important;
+}
+
+.estado-naranja {
+    background-color: #ffe5b4 !important;
+}
+
+.estado-rojo {
+    background-color: #f8d7da !important;
+}
