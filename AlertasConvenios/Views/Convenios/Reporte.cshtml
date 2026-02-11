@@ -1,0 +1,55 @@
+@model IEnumerable<Convenio>
+@{
+    ViewData["Title"] = "Reporte semáforo";
+    var fecha = (DateTime)ViewBag.FechaConsulta;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Reporte semáforo de convenios</h2>
+        <small class="text-muted">Fecha de consulta: @fecha.ToString("dd/MM/yyyy")</small>
+    </div>
+    <a asp-action="Create" class="btn btn-success">Registrar convenio</a>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Convenio</th>
+            <th>Responsable</th>
+            <th>Fecha vencimiento</th>
+            <th>Días restantes</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var convenio in Model)
+    {
+        var estado = convenio.ObtenerEstado(fecha);
+        var diasRestantes = (convenio.FechaVencimiento.Date - fecha.Date).Days;
+        var claseEstado = estado switch
+        {
+            EstadoSemaforo.Rojo => "estado-rojo",
+            EstadoSemaforo.Naranja => "estado-naranja",
+            _ => "estado-verde"
+        };
+
+        <tr class="@claseEstado">
+            <td>
+                <strong>@convenio.Nombre</strong>
+                <div class="small">@convenio.Descripcion</div>
+            </td>
+            <td>@convenio.Responsable</td>
+            <td>@convenio.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+            <td>@diasRestantes</td>
+            <td>@estado</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@convenio.Id" class="btn btn-sm btn-primary">Editar</a>
+                <a asp-action="Delete" asp-route-id="@convenio.Id" class="btn btn-sm btn-danger"
+                   onclick="return confirm('¿Seguro de eliminar este convenio?');">Eliminar</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
